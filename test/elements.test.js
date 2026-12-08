@@ -49,7 +49,7 @@ test("hotel search builds an open shadow root with bound labels and a submit but
   assert.equal(e.shadowMode, "open");
   const root = e.shadowRoot;
   assert.equal(root.children[0].tagName, "style");
-  assert.deepEqual(labelTexts(root), ["Destination", "Check-in", "Check-out", "Adults", "Rooms"]);
+  assert.deepEqual(labelTexts(root), ["Destination", "Check-in", "Check-out", "Adults per room", "Rooms"]);
   root.all(byTag("label")).forEach((l) => assert.match(l.children[1].tagName, /^(input|select)$/));
   const [dest, ci, co] = inputs(root);
   assert.equal(dest.value, "Lisbon");
@@ -90,7 +90,7 @@ test("invalid search shows an inline alert and opens nothing", () => {
   assert.equal(win.opened.length, 0);
 });
 
-test("valid search opens the search page in a new tab with noopener", () => {
+test("valid search opens the search page in a new tab with noopener and noreferrer", () => {
   const win = setup();
   const root = win.create("obo-hotel-search", { destination: "São Paulo & Co", currency: "brl" }).shadowRoot;
   const [, ci, co] = inputs(root);
@@ -109,7 +109,7 @@ test("valid search opens the search page in a new tab with noopener", () => {
     "https://onebookingonline.com/search?destination=S%C3%A3o%20Paulo%20%26%20Co&check_in=" + ci.value +
       "&check_out=" + co.value + "&adults=3&rooms=2&cur=BRL&" + UTM,
     "_blank",
-    "noopener"
+    "noopener,noreferrer"
   ]);
 });
 
@@ -156,11 +156,13 @@ test("planner defaults come from attributes and are validated", () => {
   const win = setup();
   let root = win.create("obo-budget-planner", { budget: "1200", nights: "5", stars: "4" }).shadowRoot;
   assert.equal(inputs(root)[0].value, "1200");
+  assert.equal(inputs(root)[0].getAttribute("min"), "100");
+  assert.equal(inputs(root)[0].getAttribute("max"), "100000");
   assert.equal(selects(root)[0].value, "5");
   assert.equal(selects(root)[1].value, "4");
   assert.deepEqual(selects(root)[0].children.map((o) => o.getAttribute("value")), ["2", "3", "4", "5", "7"]);
   assert.deepEqual(selects(root)[1].children.map((o) => o.getAttribute("value")), ["0", "3", "4", "5"]);
-  root = win.create("obo-budget-planner", { budget: "10", nights: "6", stars: "2" }).shadowRoot;
+  root = win.create("obo-budget-planner", { budget: "60", nights: "6", stars: "2" }).shadowRoot;
   assert.equal(inputs(root)[0].value, undefined);
   assert.equal(selects(root)[0].value, "3");
   assert.equal(selects(root)[1].value, "0");
@@ -193,7 +195,7 @@ test("planner chips toggle aria-pressed and the planner page opens", () => {
   assert.deepEqual(win.opened[0], [
     "https://onebookingonline.com/travel-budget-planner?budget=2500&n=7&vibes=beach,adults_only&stars=5&" + UTM,
     "_blank",
-    "noopener"
+    "noopener,noreferrer"
   ]);
 });
 

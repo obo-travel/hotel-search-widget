@@ -16,7 +16,7 @@ You can also load the file from a tagged release of this repository through a CD
 
 ## What each box shows
 
-`<obo-hotel-search>` is a bordered box with a text field for the destination across the top, then two native date fields (check-in, check-out) and two drop downs (adults 1 to 8, rooms 1 to 4), and a full width Search button. No dates are filled in for the visitor.
+`<obo-hotel-search>` is a bordered box with a text field for the destination across the top, then two native date fields (check-in, check-out) and two drop downs (adults per room 1 to 8, rooms 1 to 4), and a full width Search button. No dates are filled in for the visitor.
 
 `<obo-budget-planner>` is a box of the same style with a number field for the total budget, a drop down for nights (2, 3, 4, 5 or 7), a drop down for stars (Any, 3, 4, 5), a row of toggle chips for the vibe (Beach, Ski, Party, Spa, Adults only) and a full width "Show trips" button.
 
@@ -38,7 +38,7 @@ Both boxes lay out in columns when there is room and stack down to 280 px wide. 
 
 | Attribute | Value | Default |
 | --- | --- | --- |
-| `budget` | Starting total budget, 50 to 100000 | empty |
+| `budget` | Starting total budget, 100 to 100000 | empty |
 | `nights` | 2, 3, 4, 5 or 7 | 3 |
 | `stars` | 0 (any), 3, 4 or 5 | 0 |
 | `accent` | As above | `#0b5cad` |
@@ -48,7 +48,7 @@ The text colour on the button is picked dark or light to stay readable on your a
 
 ## Privacy
 
-The widget sets no cookie, uses no local or session storage, sends no beacon, runs no analytics and reads nothing to fingerprint a visitor. Nothing at all leaves the page until the visitor presses the button, and then only the values they entered, as the address of the page that opens. The address carries `utm_source=github&utm_medium=widget&utm_campaign=hotel-search-widget` and nothing else: not the address of your page, not an id, not a referrer. The tab opens with `noopener`. A test in `test/source.test.js` reads the source file and fails if any of these ever creep in, or if any host other than onebookingonline.com appears in it. The host is a constant in the file; no attribute can change it.
+The widget sets no cookie, uses no local or session storage, sends no beacon, runs no analytics and reads nothing to fingerprint a visitor. Nothing at all leaves the page until the visitor presses the button, and then only the values they entered, as the address of the page that opens. The address carries `utm_source=github&utm_medium=widget&utm_campaign=hotel-search-widget` and nothing else: not the address of your page, not an id, not a referrer. The tab opens with `noopener` and `noreferrer`, so the site does not learn which page the visitor came from. A test in `test/source.test.js` reads the source file and fails if any of these ever creep in, or if any host other than onebookingonline.com appears in it. The host is a constant in the file; no attribute can change it.
 
 ## What happens when a visitor presses the button
 
@@ -56,10 +56,16 @@ The box checks the input first and shows a short message under the fields instea
 
 - destination of 2 to 80 characters,
 - check-in today or later, check-out after check-in, at most 30 nights,
-- at least one adult per room,
-- a budget from 50 to 100000.
+- a budget from 100 to 100000.
 
-When the input is fine it opens a new tab on [One Booking Online](https://onebookingonline.com), where the search runs and where booking happens. The hotel search box opens `/search?destination=...&check_in=...&check_out=...&adults=...&rooms=...` (plus `&cur=...` when you set `currency`). The planner box opens the [travel budget planner](https://onebookingonline.com/travel-budget-planner) as `/travel-budget-planner?budget=...&n=...&vibes=...&stars=...`, with `vibes` left out when no chip is pressed. Your own page does not navigate.
+When the input is fine it opens a new tab on [One Booking Online](https://onebookingonline.com), where the search runs and where booking happens. The hotel search box opens `/search?destination=...&check_in=...&check_out=...&adults=...&rooms=...` (plus `&cur=...` when you set `currency`). The planner box opens the [travel budget planner](https://onebookingonline.com/travel-budget-planner) as `/travel-budget-planner?budget=...&n=...&vibes=...&stars=...`, with `vibes` left out when no chip is pressed. The budget is read in the currency the site shows that visitor, and the page may adjust a value outside its own range. Your own page does not navigate.
+
+## Good to know
+
+- Check-in "today" is by the visitor's clock; the site may move a stay that has already started in its own day to its default dates.
+- Changing an attribute redraws the box and clears what the visitor typed.
+- Where a browser blocks new tabs (some in-app browsers) nothing opens, and the widget cannot tell.
+- On a page whose content security policy forbids inline styles, the box shows unstyled.
 
 ## What this does not do
 
@@ -73,7 +79,7 @@ Every visible text has a key. Set one with a `label-<key>` attribute or several 
 
 ```html
 <obo-hotel-search
-  labels='{"destination":"Destino","check-in":"Entrada","check-out":"Salida","adults":"Adultos","rooms":"Habitaciones","search":"Buscar"}'>
+  labels='{"destination":"Destino","check-in":"Entrada","check-out":"Salida","adults":"Adultos por habitación","rooms":"Habitaciones","search":"Buscar"}'>
 </obo-hotel-search>
 
 <obo-budget-planner label-show-trips="Ver viajes"></obo-budget-planner>
@@ -84,7 +90,7 @@ Every visible text has a key. Set one with a `label-<key>` attribute or several 
 | `destination` | Destination |
 | `check-in` | Check-in |
 | `check-out` | Check-out |
-| `adults` | Adults |
+| `adults` | Adults per room |
 | `rooms` | Rooms |
 | `search` | Search |
 | `budget` | Total budget |
@@ -99,8 +105,7 @@ Every visible text has a key. Set one with a `label-<key>` attribute or several 
 | `error-check-in` | Choose a check-in date from today on. |
 | `error-check-out` | Choose a check-out date after check-in. |
 | `error-nights` | A stay can be at most 30 nights. |
-| `error-guests` | Each room needs at least one adult. |
-| `error-budget` | Enter a budget from 50 to 100000. |
+| `error-budget` | Enter a budget from 100 to 100000. |
 
 ## Browser support
 

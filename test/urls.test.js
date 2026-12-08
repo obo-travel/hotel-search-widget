@@ -113,13 +113,15 @@ test("validateDates", () => {
   assert.equal(w.validateDates("2027-12-20", "2028-01-03", "2027-12-01"), null, "year end");
 });
 
-test("validateSearch checks destination, dates and an adult per room", () => {
+test("validateSearch checks destination and dates; adults are per room", () => {
   const today = "2027-05-01";
   assert.equal(w.validateSearch(stay, today), null);
   assert.equal(w.validateSearch({ ...stay, destination: "" }, today), "error-destination");
   assert.equal(w.validateSearch({ ...stay, checkOut: "2027-05-11" }, today), "error-check-out");
-  assert.equal(w.validateSearch({ ...stay, adults: "2", rooms: "3" }, today), "error-guests");
-  assert.equal(w.validateSearch({ ...stay, adults: "3", rooms: "3" }, today), null);
+  assert.equal(w.validateSearch({ ...stay, adults: "1", rooms: "4" }, today), null, "1 adult in each of 4 rooms");
+  assert.equal(w.validateSearch({ ...stay, adults: "8", rooms: "4" }, today), null);
+  assert.equal(w.LABELS["error-guests"], undefined);
+  assert.equal(w.LABELS.adults, "Adults per room");
 });
 
 test("todayString is the local date", () => {
@@ -150,12 +152,12 @@ test("planner nights and stars accept only the listed values", () => {
   for (const s of [1, 2, 6, "x"]) assert.equal(parts(w.buildPlannerUrl({ budget: 500, stars: s })).params.get("stars"), "0");
 });
 
-test("validateBudget: 50 to 100000", () => {
-  for (const ok of ["50", "100000", "1500", " 750 ", "99.5", 2000]) assert.equal(w.validateBudget(ok), null, String(ok));
-  for (const bad of ["", "49", "100001", "-100", "1e5", "abc", "1,000", "50&x=1", null, "0x100"]) {
+test("validateBudget: 100 to 100000", () => {
+  for (const ok of ["100", "100000", "1500", " 750 ", "99.5", 2000]) assert.equal(w.validateBudget(ok), null, String(ok));
+  for (const bad of ["", "50", "99", "99.49", "100001", "-100", "1e5", "abc", "1,000", "150&x=1", null, "0x100"]) {
     assert.equal(w.validateBudget(bad), "error-budget", String(bad));
   }
-  assert.throws(() => w.buildPlannerUrl({ budget: "10" }), TypeError);
+  assert.throws(() => w.buildPlannerUrl({ budget: "50" }), TypeError);
   assert.equal(parts(w.buildPlannerUrl({ budget: "99.5" })).params.get("budget"), "100");
 });
 
@@ -183,7 +185,7 @@ test("labels: attribute beats JSON beats English default", () => {
   const L = w.labelsFrom(JSON.stringify({ search: "Suchen", rooms: "Zimmer", nights: 5, __proto__x: "y" }), (k) => (k in attrs ? attrs[k] : null));
   assert.equal(L.search, "Buscar");
   assert.equal(L.rooms, "Zimmer");
-  assert.equal(L.adults, "Adults", "blank falls back");
+  assert.equal(L.adults, "Adults per room", "blank falls back");
   assert.equal(L.nights, "Nights", "non string ignored");
   assert.equal(L["adults-only"], "Adults only");
   assert.equal(Object.keys(L).length, Object.keys(w.LABELS).length);

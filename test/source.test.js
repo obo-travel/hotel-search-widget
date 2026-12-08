@@ -23,7 +23,7 @@ test("the widget has no network, storage, tracking or dynamic code", () => {
     "fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "localStorage", "sessionStorage",
     "indexedDB", "WebSocket", "EventSource", "import(", "eval(", "new Function", "innerHTML",
     "navigator.userAgent", "outerHTML", "insertAdjacentHTML", "document.write", "setTimeout",
-    "setInterval", "navigator.", "location", "referrer", "<img", "url("
+    "setInterval", "navigator.", "location", "<img", "url("
   ];
   for (const word of banned) assert.ok(!source.includes(word), "found " + word);
 });
@@ -36,9 +36,11 @@ test("the only host in the widget is onebookingonline.com", () => {
   assert.equal((source.match(/https:\/\/onebookingonline\.com/g) || []).length, 1, "one base constant");
 });
 
-test("the widget opens pages only with noopener and has no fallback navigation", () => {
+test("the widget opens pages only with noopener,noreferrer and has no fallback navigation", () => {
   assert.equal(source.split("window.open(").length, 2, "exactly one window.open");
-  assert.match(source, /window\.open\(box\.link\(\), "_blank", "noopener"\);/);
+  assert.ok(source.includes('window.open(box.link(), "_blank", "noopener,noreferrer");'));
+  assert.equal(source.split("referrer").length, 2, "the word referrer appears exactly once");
+  assert.equal(source.indexOf("referrer"), source.indexOf('"noopener,noreferrer"') + 12, "only inside the features string");
   assert.doesNotMatch(source, /\.href\s*=|\.assign\(|\.replace\(\s*box/, "no navigation of the host page");
 });
 

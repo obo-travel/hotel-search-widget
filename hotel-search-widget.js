@@ -13,7 +13,7 @@
     "destination": "Destination",
     "check-in": "Check-in",
     "check-out": "Check-out",
-    "adults": "Adults",
+    "adults": "Adults per room",
     "rooms": "Rooms",
     "search": "Search",
     "budget": "Total budget",
@@ -31,8 +31,7 @@
     "error-check-in": "Choose a check-in date from today on.",
     "error-check-out": "Choose a check-out date after check-in.",
     "error-nights": "A stay can be at most 30 nights.",
-    "error-guests": "Each room needs at least one adult.",
-    "error-budget": "Enter a budget from 50 to 100000."
+    "error-budget": "Enter a budget from 100 to 100000."
   });
 
   function str(v) { return v == null ? "" : String(v); }
@@ -94,16 +93,14 @@
   }
 
   function validateSearch(o, today) {
-    return validateDestination(o.destination) ||
-      validateDates(o.checkIn, o.checkOut, today) ||
-      (intIn(o.adults, 1, 8, 2) < intIn(o.rooms, 1, 4, 1) ? "error-guests" : null);
+    return validateDestination(o.destination) || validateDates(o.checkIn, o.checkOut, today);
   }
 
   function validateBudget(v) {
     var s = str(v).trim();
     if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(s)) return "error-budget";
     var n = Math.round(Number(s));
-    return n >= 50 && n <= 100000 ? null : "error-budget";
+    return n >= 100 && n <= 100000 ? null : "error-budget";
   }
 
   function buildSearchUrl(o) {
@@ -210,7 +207,7 @@
         ev.preventDefault();
         var err = box.check();
         msg.textContent = err ? L[err] : "";
-        if (!err) window.open(box.link(), "_blank", "noopener");
+        if (!err) window.open(box.link(), "_blank", "noopener,noreferrer");
       });
       root.replaceChildren(el("style", null, CSS), form);
     }
@@ -245,7 +242,7 @@
   class BudgetPlanner extends Base {
     static get observedAttributes() { return ["budget", "nights", "stars", "accent", "labels"]; }
     build(form, L) {
-      var budget = el("input", { type: "number", min: "50", max: "100000", step: "1", inputmode: "numeric" });
+      var budget = el("input", { type: "number", min: "100", max: "100000", step: "1", inputmode: "numeric" });
       var b = str(this.getAttribute("budget")).trim();
       if (!validateBudget(b)) budget.value = b;
       var n = intIn(this.getAttribute("nights"), 2, 7, 3), s = intIn(this.getAttribute("stars"), 0, 5, 0);

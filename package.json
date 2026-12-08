@@ -1,0 +1,11 @@
+{
+  "name": "hotel-search-widget",
+  "version": "0.1.0",
+  "description": "Two custom elements that open a hotel search or a budget planner on One Booking Online in a new tab.",
+  "license": "MIT",
+  "private": true,
+  "main": "hotel-search-widget.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}

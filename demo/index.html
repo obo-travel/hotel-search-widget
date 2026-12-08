@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hotel-search-widget demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 24px; line-height: 1.5; }
+    main { display: grid; gap: 32px; max-width: 760px; }
+    .narrow { width: 280px; }
+    @media (prefers-color-scheme: dark) { body { background: #0d1117; color: #e6edf3; } }
+  </style>
+  <script src="../hotel-search-widget.js"></script>
+</head>
+<body>
+<main>
+  <h1>hotel-search-widget demo</h1>
+  <p>Open this file from a local folder or a local web server. Pressing a button opens a new tab on the site; nothing is sent before that.</p>
+
+  <section>
+    <h2>Hotel search, defaults</h2>
+    <obo-hotel-search></obo-hotel-search>
+  </section>
+
+  <section>
+    <h2>Hotel search, destination, euro prices and an accent colour</h2>
+    <obo-hotel-search destination="Lisbon" currency="EUR" accent="#0a7d55"></obo-hotel-search>
+  </section>
+
+  <section class="narrow">
+    <h2>Hotel search at 280 px, Spanish labels</h2>
+    <obo-hotel-search
+      destination="Sevilla"
+      accent="#c2410c"
+      labels='{"destination":"Destino","check-in":"Entrada","check-out":"Salida","adults":"Adultos","rooms":"Habitaciones","search":"Buscar","error-destination":"Escribe un destino de 2 a 80 caracteres.","error-check-in":"Elige una fecha de entrada a partir de hoy.","error-check-out":"Elige una salida posterior a la entrada.","error-nights":"Una estancia puede durar 30 noches como mucho.","error-guests":"Cada habitación necesita al menos un adulto."}'>
+    </obo-hotel-search>
+  </section>
+
+  <section>
+    <h2>Budget planner, defaults</h2>
+    <obo-budget-planner></obo-budget-planner>
+  </section>
+
+  <section>
+    <h2>Budget planner, preset budget, nights and stars, a light accent</h2>
+    <obo-budget-planner budget="1800" nights="5" stars="4" accent="#ffcc00" label-show-trips="Find my trip"></obo-budget-planner>
+  </section>
+
+  <section>
+    <h2>Invalid attributes are ignored</h2>
+    <obo-hotel-search currency="EURO" accent="red" destination="&lt;b&gt;shown as text&lt;/b&gt;"></obo-hotel-search>
+  </section>
+</main>
+</body>
+</html>
